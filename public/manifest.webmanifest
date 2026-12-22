@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Siam Ah!",
+  "short_name": "Siam Ah!",
+  "description": "Swipe through Singapore-inspired streets, dodge the buses and keep your curry puff away from the otters.",
+  "lang": "en-SG",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#28bfd6",
+  "theme_color": "#12a9d6",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/phone-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Pick a runner and a power-up" },
+    { "src": "/screenshots/phone-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Fly over the shophouses with the durian jet" },
+    { "src": "/screenshots/wide-1.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Running through Kampong Kueh" }
+  ]
+}

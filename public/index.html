@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Siam Ah!</title>
+<meta name="description" content="Swipe through Singapore-inspired streets, dodge the buses and keep your curry puff away from the otters. A free runner game that installs on your phone and works offline.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#12a9d6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Siam Ah!">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Siam Ah!">
+<meta property="og:description" content="Dodge the buses. Slide under the laundry. Do not let the otters get your curry puff.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#1b1233;--paper:#fffaf0;--mango:#ffc928;--chilli:#ef3b2f;--sea:#28bfd6;--kaya:#7fc43a;--big:"Dela Gothic One","Arial Black",sans-serif}
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sea);color:var(--ink);font:600 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);background:var(--paper);border-radius:12px;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--chilli);outline-offset:2px}
+button:active{transform:translate(2px,2px)}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.box{background:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.cap{display:inline-block;background:var(--mango);border:3px solid var(--ink);padding:3px 12px;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Siam Ah! game view"></canvas>
+
+<style>
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#fx.slow{box-shadow:inset 0 0 0 10px #b78cff,inset 0 0 90px #7a4be0}
+.pop{position:absolute;width:210px;height:150px;margin:-75px 0 0 -105px;animation:pop .75s cubic-bezier(.2,1.6,.4,1) forwards}
+.pop.big{width:360px;height:260px;margin:-130px 0 0 -180px;animation-duration:1.5s}
+@keyframes pop{0%{transform:scale(.2) rotate(-14deg)}25%{transform:scale(1.08) rotate(-6deg)}75%{transform:scale(1) rotate(-6deg);opacity:1}100%{transform:scale(1.05) rotate(-6deg);opacity:0}}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + var(--st)) calc(14px + var(--sr)) 12px calc(14px + var(--sl))}
+#score{font:400 clamp(30px,8vw,44px)/1 var(--big);color:#fff;text-shadow:-3px 0 var(--ink),3px 0 var(--ink),0 -3px var(--ink),0 3px var(--ink),-2px -2px var(--ink),2px -2px var(--ink),-2px 2px var(--ink),2px 2px var(--ink),4px 5px 0 var(--ink);font-variant-numeric:tabular-nums}
+#hk{margin-top:10px;display:inline-flex;align-items:center;gap:7px;font-size:19px;line-height:1.3}
+#hk svg{width:22px;height:22px}
+#hb{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;pointer-events:auto}
+#hb button{width:48px;height:48px;padding:9px;box-shadow:3px 3px 0 var(--ink)}
+#hb svg{width:100%;height:100%;display:block}
+#pw{display:grid;gap:7px;margin-top:12px;width:142px}
+#pw div{display:grid;grid-template-columns:30px 1fr;gap:7px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:3px 7px 3px 4px}
+#pw svg{width:30px;height:30px}
+#pw b{display:block;font-size:14px;line-height:1.15}
+#pw i{display:block;height:7px;background:var(--chilli);border-radius:4px;transform-origin:left}
+#say{position:absolute;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);text-align:center;font-size:18px;box-shadow:4px 4px 0 var(--ink);width:max-content;max-width:min(88vw,420px)}
+#tip{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);text-align:center;font:400 clamp(19px,5.4vw,27px)/1.15 var(--big);padding:12px 20px;width:max-content;max-width:88vw}
+</style>
+<div id="fx"></div>
+<div id="hud" hidden>
+  <div id="score">0</div>
+  <div class="cap" id="hk"><svg><use href="#kueh"/></svg><span id="hkn">0</span></div>
+  <div id="pw"></div>
+  <div id="hb">
+    <button id="bsound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#1b1233"/><path id="waves" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="#1b1233" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button id="bpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="#1b1233"/></svg></button>
+  </div>
+  <div id="say" class="cap" hidden></div>
+  <div id="tip" class="box" hidden></div>
+</div>
+
+<style>
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(max(14px,2.4vh) + var(--st)) calc(14px + var(--sr)) calc(16px + var(--sb)) calc(14px + var(--sl));pointer-events:none}
+.screen>*{pointer-events:auto}
+#logo{text-align:center;pointer-events:none}
+#logo svg{display:block;width:min(92vw,430px,58vh);height:auto;overflow:visible;margin:auto}
+#logo .cap{transform:rotate(-1.5deg);margin-top:-4px;font-size:16px}
+.sheet{width:min(100%,410px);padding:12px 14px 16px;display:grid;gap:10px}
+.sheet p,.sheet h2{margin:0}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.lab{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px;font-weight:800;margin-bottom:5px}
+.lab span:last-child{display:inline-flex;gap:5px;align-items:center}.lab svg{width:18px;height:18px}
+.run button{font-weight:800;font-size:16px;padding:4px}
+.run button[aria-pressed=true]{background:var(--c);box-shadow:inset 0 -5px 0 #0003}
+.snack button{display:grid;justify-items:center;padding:5px 2px 3px;line-height:1.1;font-size:14px;font-weight:800;min-height:78px}
+.snack svg{width:36px;height:36px}
+.snack small{font-size:13px;font-weight:600}
+.snack button[aria-pressed=true]{background:var(--mango)}
+.snack button:disabled{background:#e9e2d6;color:#6b6478;cursor:default}.snack button:disabled svg{opacity:.45}
+.go{background:var(--chilli);color:#fff;font:400 25px/1 var(--big);min-height:60px;box-shadow:4px 4px 0 var(--ink)}
+.go:disabled{background:#8b8398}
+.alt{font-weight:800}
+.gorow{display:flex;gap:10px}.gorow .go{flex:1}
+#install{width:60px;padding:12px;background:var(--mango);box-shadow:4px 4px 0 var(--ink)}#install svg{display:block;width:100%;height:100%}
+#update{position:fixed;z-index:5;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);background:var(--mango);font-weight:800;padding:4px 16px;box-shadow:4px 4px 0 var(--ink);white-space:nowrap}
+#hud:not([hidden])~#update{display:none}
+#ios{z-index:6;background:#1b1233b0;justify-content:center}#ios h2{font:400 27px/1.1 var(--big);color:var(--chilli)}#ios ol{margin:0;padding-left:22px;display:grid;gap:6px}#ios svg{width:22px;height:22px;vertical-align:-5px}
+#over,#paused{justify-content:center}
+#over h2,#paused h2{font:400 clamp(32px,10vw,42px)/1.05 var(--big);color:var(--chilli)}
+#tot{font:400 clamp(44px,15vw,60px)/1 var(--big);font-variant-numeric:tabular-nums}
+#newb{transform:rotate(-3deg);justify-self:start}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-block:3px solid var(--ink);text-align:center;font-size:14px}
+.facts div{padding:5px 2px}.facts div+div{border-left:3px solid var(--ink)}.facts b{display:block;font-size:21px;line-height:1.15;font-weight:800}
+#count{position:fixed;inset:0;display:grid;place-items:center;font:400 150px/1 var(--big);color:#fff;-webkit-text-stroke:6px var(--ink);pointer-events:none}
+@media (min-aspect-ratio:11/10) and (min-height:481px){#title{align-items:flex-start;justify-content:center;gap:20px;padding-left:max(24px,7vw,calc(14px + var(--sl)))}#logo svg{width:410px}}
+@media (min-aspect-ratio:11/10) and (max-height:480px){
+ #title{flex-direction:row;align-items:center}#logo svg{width:32vw}.sheet{width:330px;gap:6px;padding:8px 10px 10px;max-height:100%;overflow:auto}
+ .snack button{min-height:62px}.snack svg{width:26px;height:26px}.go{min-height:46px;font-size:20px}#tot{font-size:38px}#over h2{font-size:26px}#over .sheet{width:min(100%,700px);grid-template:repeat(5,auto)/repeat(2,minmax(0,1fr));grid-auto-flow:column;column-gap:18px;align-items:center}#over .sheet>div:nth-of-type(3){grid-row:1/4;grid-column:2}#over .go{grid-row:4;grid-column:2}#over .alt{grid-row:5;grid-column:2}#say{bottom:calc(12px + var(--sb))}}
+@media (max-height:640px) and (max-aspect-ratio:11/10){.snack button{min-height:64px}.snack svg{width:27px;height:27px}.sheet{gap:7px;padding:9px 12px 12px}.go{min-height:50px}}
+</style>
+<main id="title" class="screen">
+  <div id="logo">
+    <svg viewBox="0 0 430 190" role="img" aria-label="Siam Ah!">
+      <path d="M215 4 246 28 292 8 305 36 360 24 352 54 420 58 386 84 428 110 378 118 396 158 338 146 318 184 276 156 226 188 196 160 142 184 128 150 66 166 78 126 6 122 48 94 10 58 72 56 62 18 122 36 148 6 180 28Z" fill="#ffc928" stroke="#1b1233" stroke-width="6" stroke-linejoin="round"/>
+      <g font-family="'Dela Gothic One','Arial Black',sans-serif" text-anchor="middle" transform="rotate(-5 215 95)" stroke-linejoin="round" stroke="#1b1233" paint-order="stroke">
+        <text x="221" y="103" font-size="86" stroke-width="22" fill="#1b1233">SIAM</text><text x="214" y="96" font-size="86" stroke-width="13" fill="#ef3b2f">SIAM</text>
+        <text x="255" y="157" font-size="62" stroke-width="20" fill="#1b1233">AH!</text><text x="250" y="151" font-size="62" stroke-width="12" fill="#fffaf0">AH!</text>
+      </g>
+    </svg>
+    <div class="cap">Singlish for “move, quick!”</div>
+  </div>
+  <div class="sheet box">
+    <div class="row run" id="runners" role="group" aria-label="Choose your runner"></div>
+    <div><div class="lab"><span>Pack a power-up</span><span><svg><use href="#kueh"/></svg><span class="bank">0</span></span></div><div class="row snack"></div></div>
+    <div class="gorow"><button class="go" id="play" disabled>Loading…</button><button id="install" aria-label="Install the game" title="Install the game" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#1b1233" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4"/></svg></button></div>
+  </div>
+</main>
+
+<section id="over" class="screen" hidden>
+  <div class="sheet box">
+    <h2 id="oh">Alamak!</h2>
+    <p id="why"></p>
+    <div id="tot">0</div>
+    <span class="cap" id="newb" hidden>New personal best!</span>
+    <div class="facts"><div><b id="fd">0</b>metres</div><div><b id="fk">0</b>kueh</div><div><b id="fb">0</b>best score</div></div>
+    <div><div class="lab"><span>Pack a power-up</span><span><svg><use href="#kueh"/></svg><span class="bank">0</span></span></div><div class="row snack"></div></div>
+    <button class="go" id="again">Run again</button>
+    <button class="alt" id="home">Change runner</button>
+  </div>
+</section>
+<section id="paused" class="screen" hidden>
+  <div class="sheet box"><h2>Lepak first</h2><p>Game paused. The otters are waiting.</p><button class="go" id="resume">Keep running</button><button class="alt" id="quit">End this run</button></div>
+</section>
+<div id="count" hidden></div>
+<button id="update" hidden>New version ready. Tap to update</button>
+<section id="ios" class="screen" role="dialog" aria-labelledby="iosh" hidden>
+  <div class="sheet box"><h2 id="iosh">Put it on your Home Screen</h2>
+    <ol><li>Tap Share <svg viewBox="0 0 24 24" fill="none" stroke="#1b1233" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6l4-4 4 4M7 10H5v12h14V10h-2"/></svg> in your browser</li><li>Choose Add to Home Screen</li><li>Tap Add</li></ol>
+    <button class="go" id="iosok">Got it</button></div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="kueh" viewBox="0 0 32 32"><g stroke="#1b1233" stroke-width="2.5" stroke-linejoin="round"><path d="M4 9 20 4l9 6v14l-16 5-9-6z" fill="#ff5b8d"/></g><path d="M4 14l9 5 16-5v4l-16 5-9-5z" fill="#fff"/><path d="M4 18l9 5 16-5v5l-16 5-9-6z" fill="#7fc43a"/><path d="M4 9 20 4l9 6v14l-16 5-9-6zM4 9l9 5 16-4M13 14v15" fill="none" stroke="#1b1233" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+<symbol id="magnet" viewBox="0 0 40 40"><g stroke="#1b1233" stroke-width="3" stroke-linejoin="round"><path d="M6 6h10v15a4 4 0 0 0 8 0V6h10v15a14 14 0 0 1-28 0z" fill="#ef3b2f"/><path d="M6 6h10v8H6zM24 6h10v8H24z" fill="#fff"/></g></symbol>
+<symbol id="shield" viewBox="0 0 40 40"><g stroke="#1b1233" stroke-width="3" stroke-linejoin="round"><path d="M22 10 26 1" stroke-linecap="round" stroke-width="5"/><path d="M9 12h22l-3 25H12z" fill="#e8b98a"/><path d="M6 8h28v5H6z" fill="#28bfd6"/></g><g fill="#1b1233"><circle cx="16" cy="32" r="2.6"/><circle cx="22" cy="33" r="2.6"/><circle cx="19" cy="27" r="2.6"/><circle cx="25" cy="28" r="2.6"/></g></symbol>
+<symbol id="jet" viewBox="0 0 40 40"><g stroke="#1b1233" stroke-width="2.6" stroke-linejoin="round"><path d="M14 28 11 39l5-3 4 4 4-4 5 3-3-11z" fill="#ff8a1f"/><path d="M20 2l3 5 5-3 1 6 6 0-2 6 5 3-5 4 2 5-6 0-2 5-5-3-2 4-3-4-5 3-2-5-6 0 2-5-5-4 5-3-2-6 6 0 1-6 5 3z" fill="#8fb52e"/></g></symbol>
+<symbol id="slow" viewBox="0 0 40 40"><g stroke="#1b1233" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M31 14V6M36 15l2-7"/><path d="M3 34q2-6 12-6h12V17q0-5 5-5t6 6q0 16-10 16z" fill="#ffd9a0"/><circle cx="16" cy="19" r="12" fill="#a071f0"/><path d="M16 19q3-3 4 1t-5 5-7-6 9-8" fill="none"/></g></symbol>
+</defs></svg>
+
+<script src="/vendor/three-0.160.0.min.js"></script>
+<script src="/world.js"></script>
+<script src="/sound.js"></script>
+<script src="/game.js"></script>
+<script src="/pwa.js"></script>
+</body>
+</html>

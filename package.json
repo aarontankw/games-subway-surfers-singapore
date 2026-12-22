@@ -1,0 +1,12 @@
+{
+  "name": "siam-ah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Siam Ah! A three-lane comic-book runner on Singapore-inspired streets. Installable and playable offline.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node scripts/serve.mjs"
+  }
+}
